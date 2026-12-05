@@ -38,6 +38,18 @@ const SCHEMA_SQL = [
     vid TEXT NOT NULL,
     PRIMARY KEY (day, vid)
   )`,
+  // 유입 경로·페이지·기기 — 분류값별 하루 합계만. 원래 주소나 IP 같은
+  // 개인을 알아볼 수 있는 값은 저장하지 않는다.
+  //   kind = 'src'  유입 경로 (사이트에 처음 들어온 순간에만 센다)
+  //   kind = 'path' 페이지 (열 때마다)
+  //   kind = 'dev'  기기 (방문자 한 명당 하루 한 번)
+  `CREATE TABLE IF NOT EXISTS page_detail (
+    day   TEXT NOT NULL,
+    kind  TEXT NOT NULL,
+    key   TEXT NOT NULL,
+    views INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (day, kind, key)
+  )`,
 ];
 
 let schemaReady = false;
@@ -69,8 +81,9 @@ export async function visitorId(ip: string, ua: string, day: string, salt: strin
   return (await sha256Hex(`${ip}|${ua}|${day}|${salt}`)).slice(0, 16);
 }
 
-/** 방문 한 건 기록. 페이지뷰는 무조건 +1, 순 방문자는 그날 처음일 때만. */
-export async function recordView(db: D1Database, day: string, vid: string): Promise<void> {
+/** 방문 한 건 기록. 페이지뷰는 무조건 +1, 순 방문자는 그날 처음일 때만.
+ *  그날 처음 본 방문자였는지를 돌려준다(기기 집계에 쓴다). */
+export async function recordView(db: D1Database, day: string, vid: string): Promise<boolean> {
   await db
     .prepare(
       `INSERT INTO page_hits (day, views) VALUES (?, 1)
@@ -78,10 +91,107 @@ export async function recordView(db: D1Database, day: string, vid: string): Prom
     )
     .bind(day)
     .run();
-  await db
+  const r = (await db
     .prepare('INSERT OR IGNORE INTO page_seen (day, vid) VALUES (?, ?)')
     .bind(day, vid)
+    .run()) as { meta?: { changes?: number } } | null;
+  return (r?.meta?.changes ?? 0) > 0;
+}
+
+/* ── 유입 경로·페이지·기기 분류 ──────────────────────────────────── */
+
+export type SourceKey =
+  | 'naver_search' | 'naver_blog' | 'naver_etc' | 'google' | 'daum'
+  | 'kakao' | 'sns' | 'direct' | 'etc';
+
+const OWN_HOST = /(^|\.)njfashion\.co\.kr$|\.workers\.dev$|^localhost$|^127\.0\.0\.1$/;
+
+/**
+ * 이전 사이트의 호스트 이름(+앱 내 브라우저 여부)만 보고 분류한다. 주소
+ * 전체나 검색어는 받지도 저장하지도 않는다. 우리 사이트에서 넘어온
+ * 것이면 null — 유입으로 세지 않는다.
+ */
+export function classifySource(refHost: string, ua: string): SourceKey | null {
+  const h = refHost.trim().toLowerCase();
+  if (h && OWN_HOST.test(h)) return null;
+  if (!h) {
+    // 앱 안의 브라우저는 이전 주소를 안 넘기는 경우가 많아 UA 로 보충한다.
+    if (/kakaotalk/i.test(ua)) return 'kakao';
+    if (/naver\(inapp|whale.*naver|NAVER\(/i.test(ua)) return 'naver_etc';
+    if (/instagram|fban|fbav|line\//i.test(ua)) return 'sns';
+    return 'direct';
+  }
+  if (/(^|\.)search\.naver\.com$/.test(h)) return 'naver_search';
+  if (/(^|\.)blog\.naver\.com$/.test(h)) return 'naver_blog';
+  if (/(^|\.)naver\.com$|(^|\.)naver\.me$/.test(h)) return 'naver_etc';
+  if (/(^|\.)google\.[a-z.]+$/.test(h)) return 'google';
+  if (/(^|\.)daum\.net$/.test(h)) return 'daum';
+  if (/kakao/.test(h)) return 'kakao';
+  if (/instagram\.com$|facebook\.com$|youtube\.com$|t\.co$|threads\.net$/.test(h)) return 'sns';
+  return 'etc';
+}
+
+/** 화면 폭으로 기기를 나눈다. 펼친 폴더블은 태블릿으로 잡힌다. */
+export function classifyDevice(width: number): 'mobile' | 'tablet' | 'pc' | null {
+  if (!Number.isFinite(width) || width <= 0) return null;
+  if (width < 600) return 'mobile';
+  if (width < 1100) return 'tablet';
+  return 'pc';
+}
+
+/** 사이트 경로만 받는다(/ko, /en 아래 최대 4단계). 그 밖은 버린다 —
+ *  아무 주소나 보내 표를 부풀리지 못하게. */
+export function normalizePath(path: string): string | null {
+  const p = String(path || '').toLowerCase().split(/[?#]/)[0].replace(/\/+$/, '');
+  if (p.length > 80) return null;
+  return /^\/(ko|en)(\/[a-z0-9_.-]+){0,3}$/.test(p) ? p : null;
+}
+
+async function bump(db: D1Database, day: string, kind: string, key: string): Promise<void> {
+  await db
+    .prepare(
+      `INSERT INTO page_detail (day, kind, key, views) VALUES (?, ?, ?, 1)
+       ON CONFLICT(day, kind, key) DO UPDATE SET views = views + 1`,
+    )
+    .bind(day, kind, key)
     .run();
+}
+
+export async function recordDetail(
+  db: D1Database,
+  day: string,
+  d: { path: string | null; source: SourceKey | null; device: string | null; newVisitor: boolean },
+): Promise<void> {
+  if (d.path) await bump(db, day, 'path', d.path);
+  if (d.source) await bump(db, day, 'src', d.source);
+  if (d.device && d.newVisitor) await bump(db, day, 'dev', d.device);
+}
+
+export type BreakdownRow = { key: string; n: number };
+
+/** 최근 N일 동안의 유입 경로·페이지·기기 합계, 그리고 기록을 시작한 날. */
+export async function breakdown(db: D1Database, days: number, today: string): Promise<{
+  since: string | null;
+  sources: BreakdownRow[];
+  pages: BreakdownRow[];
+  devices: BreakdownRow[];
+}> {
+  const start = new Date(new Date(`${today}T00:00:00Z`).getTime() - (days - 1) * 86400000)
+    .toISOString()
+    .slice(0, 10);
+  const q = async (kind: string, limit: number) => {
+    const { results } = await db
+      .prepare(
+        `SELECT key, SUM(views) AS n FROM page_detail
+          WHERE kind = ? AND day >= ? GROUP BY key ORDER BY n DESC LIMIT ?`,
+      )
+      .bind(kind, start, limit)
+      .all<{ key: string; n: number }>();
+    return results.map((r) => ({ key: r.key, n: r.n }));
+  };
+  const first = await db.prepare('SELECT MIN(day) AS d FROM page_detail').first<{ d: string | null }>();
+  const [sources, pages, devices] = await Promise.all([q('src', 12), q('path', 15), q('dev', 5)]);
+  return { since: first?.d ?? null, sources, pages, devices };
 }
 
 /** 오래된 식별자 정리. 매 요청 돌릴 일은 아니라 호출 쪽에서 가끔만 부른다. */
@@ -90,6 +200,7 @@ export async function pruneSeen(db: D1Database, today: string): Promise<void> {
     .toISOString()
     .slice(0, 10);
   await db.prepare('DELETE FROM page_seen WHERE day < ?').bind(cutoff).run();
+  await db.prepare('DELETE FROM page_detail WHERE day < ?').bind(cutoff).run();
 }
 
 export type DailyRow = { day: string; views: number; visitors: number };

@@ -54,6 +54,11 @@ import {
   monthlyStats,
   pruneSeen,
   recordView,
+  recordDetail,
+  classifySource,
+  classifyDevice,
+  normalizePath,
+  breakdown,
   summary as viewSummary,
   visitorId,
 } from './analytics';
@@ -952,6 +957,20 @@ async function handlePageView(req: Request, env: Env, ctx: ExecutionContext): Pr
   const ip = req.headers.get('cf-connecting-ip') ?? '';
   const day = kstDay();
 
+  // 비콘이 보내는 것: 경로(p), 이전 사이트 호스트 이름(r, 첫 페이지에서만),
+  // 화면 폭(w), 이 페이지 로드의 첫 비콘인지(f). 예전 비콘은 본문이 없다 —
+  // 그때는 총계만 센다.
+  let body: { p?: string; r?: string; w?: number; f?: number } = {};
+  try {
+    const text = (await req.text()).slice(0, 1024);
+    if (text) body = JSON.parse(text) as typeof body;
+  } catch { body = {}; }
+  const detail = {
+    path: normalizePath(String(body.p ?? '')),
+    source: body.f === 1 ? classifySource(String(body.r ?? '').slice(0, 120), ua) : null,
+    device: classifyDevice(Number(body.w)),
+  };
+
   ctx.waitUntil(
     (async () => {
       try {
@@ -960,7 +979,8 @@ async function handlePageView(req: Request, env: Env, ctx: ExecutionContext): Pr
         // 되짚어 보려는 시도를 막기 위한 것 — 서버만 아는 값이면 된다.
         const salt = await getSessionSecret(db, env.SESSION_SECRET);
         const vid = await visitorId(ip, ua, day, salt);
-        await recordView(db, day, vid);
+        const newVisitor = await recordView(db, day, vid);
+        await recordDetail(db, day, { ...detail, newVisitor });
         // 오래된 식별자 정리는 가끔만. 매 방문마다 DELETE 를 돌릴
         // 이유가 없다.
         if (Math.random() < 0.01) await pruneSeen(db, day);
@@ -985,12 +1005,13 @@ async function handleStats(req: Request, env: Env, url: URL): Promise<Response> 
 
   try {
     await ensureAnalyticsSchema(db);
-    const [sum, daily, monthly] = await Promise.all([
+    const [sum, daily, monthly, detail] = await Promise.all([
       viewSummary(db, today),
       dailyStats(db, days, today),
       monthlyStats(db, months),
+      breakdown(db, days, today),
     ]);
-    return json({ ok: true, today, summary: sum, daily, monthly });
+    return json({ ok: true, today, summary: sum, daily, monthly, breakdown: detail });
   } catch (e: unknown) {
     return json(
       { ok: false, error: e instanceof Error ? e.message : String(e) },
