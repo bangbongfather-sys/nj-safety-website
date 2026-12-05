@@ -13,7 +13,7 @@
  */
 
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { useAdmin } from './AdminContext';
 import {
@@ -152,6 +152,29 @@ export default function Sidebar() {
   const chatWaiting = useChatWaitingCount(pat);
   const [open, setOpen] = useState<string | null>(null);
   const railRef = useRef<HTMLElement | null>(null);
+  // 선택 표시(주황 원)는 버튼마다 따로 칠하지 않고 원 하나를 옮긴다 —
+  // 레퍼런스처럼 이전 메뉴에서 새 메뉴로 미끄러져 가는 움직임.
+  const [ind, setInd] = useState<{ x: number; y: number; s: number } | null>(null);
+  const [indReady, setIndReady] = useState(false);
+  const measure = useCallback(() => {
+    const rail = railRef.current;
+    const btn = rail?.querySelector<HTMLElement>('.ag-rail-btn.is-active');
+    if (!rail || !btn) { setInd(null); return; }
+    const r = rail.getBoundingClientRect();
+    const b = btn.getBoundingClientRect();
+    setInd({
+      x: b.left - r.left - rail.clientLeft + rail.scrollLeft,
+      y: b.top - r.top - rail.clientTop + rail.scrollTop,
+      s: b.width,
+    });
+  }, []);
+  useLayoutEffect(() => { measure(); }, [measure, pathname]);
+  useEffect(() => {
+    // 첫 위치는 움직임 없이 놓고, 그다음부터 미끄러지게.
+    const t = window.setTimeout(() => setIndReady(true), 60);
+    window.addEventListener('resize', measure);
+    return () => { window.clearTimeout(t); window.removeEventListener('resize', measure); };
+  }, [measure]);
 
   // 화면을 옮기면 열린 하위 목록을 닫는다.
   useEffect(() => { setOpen(null); }, [pathname]);
@@ -184,11 +207,17 @@ export default function Sidebar() {
   }
 
   return (
-    <nav className="ag-rail" aria-label="관리자 메뉴" ref={railRef}>
+    <nav className={`ag-rail${ind ? ' has-ind' : ''}`} aria-label="관리자 메뉴" ref={railRef}>
+      <span
+        className={`ag-rail-ind${indReady ? ' is-ready' : ''}`}
+        aria-hidden="true"
+        style={ind ? { width: ind.s, height: ind.s, transform: `translate(${ind.x}px, ${ind.y}px)` } : { opacity: 0 }}
+      />
       {RAIL.map((item, i) => {
         const active = isActive(item);
         const n = badgeOf(item);
-        const dot = n ? <span className="ag-dot">{n > 99 ? '99+' : n}</span> : null;
+        // key 를 숫자로 두어 숫자가 바뀔 때마다 톡 튀어나오는 움직임을 다시 튼다.
+        const dot = n ? <span className="ag-dot" key={n}>{n > 99 ? '99+' : n}</span> : null;
         const sep = i === 7 ? <span className="ag-rail-sep" aria-hidden="true" /> : null;
         if (item.children) {
           const isOpen = open === item.key;

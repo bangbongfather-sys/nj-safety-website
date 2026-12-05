@@ -94,6 +94,7 @@ function Gate({ children }: { children: ReactNode }) {
   if (state.status === 'unknown' || state.status === 'verifying') {
     return (
       <div className={themeClass}>
+        <div className="ag-backdrop" aria-hidden="true" />
         <div className="admin-login-wrap">
           <div className="admin-login-card">
             <p className="admin-meta">인증 정보 확인 중...</p>
@@ -106,6 +107,7 @@ function Gate({ children }: { children: ReactNode }) {
   if (state.status !== 'authenticated') {
     return (
       <div className={themeClass}>
+        <div className="ag-backdrop" aria-hidden="true" />
         <PatLoginForm />
       </div>
     );
@@ -122,6 +124,7 @@ function Gate({ children }: { children: ReactNode }) {
 
   return (
     <div className={themeClass}>
+        <div className="ag-backdrop" aria-hidden="true" />
       <div className={`ag-stage${isHome ? ' is-home' : ''}`}>
         <Sidebar />
         <div className="ag-window">

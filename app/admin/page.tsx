@@ -23,6 +23,7 @@ import { useAdmin } from '@/components/admin/AdminContext';
 import { RESUME_KEY } from '@/components/admin/AdminShell';
 import { IcInbox, IcChat, IcNotice, IcResume, IcChart } from '@/components/admin/AdminIcons';
 import { ghGetFile, ghListDir } from '@/lib/admin/github';
+import { useCountUp } from '@/lib/admin/useCountUp';
 import './dashboard.css';
 
 type Inquiry = {
@@ -178,7 +179,7 @@ export default function AdminHome() {
     try {
       const r = await fetch('/api/admin/inquiries', { headers: auth });
       const p = (await r.json()) as { items?: Inquiry[] };
-      patch({ inquiries: p.items ?? [] });
+      patch({ inquiries: Array.isArray(p.items) ? p.items : [] });
     } catch { /* 이전 값 유지 */ }
     try {
       const r = await fetch('/api/admin/chat/summary', { headers: auth });
@@ -188,7 +189,8 @@ export default function AdminHome() {
     try {
       const r = await fetch('/api/admin/stats?days=30', { headers: auth });
       const p = (await r.json()) as { ok?: boolean } & Stats;
-      if (p.ok) patch({ stats: { summary: p.summary, daily: p.daily ?? [], monthly: p.monthly ?? [] } });
+      // 요약이 빠진 응답이면 통계 카드만 '—' 로 두고 화면은 그대로 그린다.
+      if (p.ok && p.summary) patch({ stats: { summary: p.summary, daily: p.daily ?? [], monthly: p.monthly ?? [] } });
     } catch { /* 이전 값 유지 */ }
   }, [pat, auth, patch]);
 
@@ -291,7 +293,14 @@ export default function AdminHome() {
     return sameDay ? `오늘 ${hm}` : `${d.getMonth() + 1}.${d.getDate()} ${hm}`;
   }, [data.lastDeploy]);
 
-  const fmt = (n: number | null | undefined) => (n == null ? '—' : n.toLocaleString('ko-KR'));
+  const fmt = (n: number | null | undefined) => (n == null ? '—' : Math.round(n).toLocaleString('ko-KR'));
+
+  // 레퍼런스처럼 숫자·게이지가 0에서 차오른다(새로고침 땐 이전 값에서 이어서).
+  const gaugeNum = useCountUp(gauge ? gauge.value : null);
+  const gaugePct = useCountUp(gauge ? gauge.pct : null, 1300);
+  const monthNum = useCountUp(data.stats ? data.stats.summary.monthVisitors : null);
+  const noticeNum = useCountUp(data.noticeCount, 800);
+  const productNum = useCountUp(data.productCount, 800);
 
   return (
     <div className="dg">
@@ -319,10 +328,10 @@ export default function AdminHome() {
           </div>
           <div className="dg-gauge-wrap">
             <span className="dg-gauge-top">최고 {fmt(gauge?.best ?? null)}명</span>
-            <Gauge pct={gauge?.pct ?? 0} />
+            <Gauge pct={gaugePct ?? 0} />
             <div className="dg-gauge-center">
               <span className="dg-gauge-label">{gauge?.label ?? '방문자'}</span>
-              <b className="dg-gauge-num">{fmt(gauge?.value ?? null)}<small>명</small></b>
+              <b className="dg-gauge-num">{fmt(gaugeNum)}<small>명</small></b>
               <span className="dg-gauge-meta">
                 {gauge ? `${gauge.compareLabel} ${fmt(gauge.compare)}명` : '불러오는 중…'}
               </span>
@@ -355,11 +364,11 @@ export default function AdminHome() {
 
         {/* ── 최근 문의 (미디어 카드) ── */}
         <section className="ag-card dg-media">
-          <div className="dg-art">
+          <div className="dg-art dg-swap" key={`art-${cur?.id ?? "none"}`}>
             <b>{cur ? initials(cur) : '—'}</b>
             <span>{cur ? (cur.status === 'new' ? 'NEW INQUIRY' : 'ANSWERED') : 'NO INQUIRY'}</span>
           </div>
-          <div className="dg-media-body">
+          <div className="dg-media-body dg-swap" key={`body-${cur?.id ?? "none"}`}>
             <div className="dg-media-meta">
               <span>최근 문의</span>
               {cur ? (
@@ -458,7 +467,7 @@ export default function AdminHome() {
           <div className="ag-card-head">
             <div>
               <div className="ag-card-sub">이번 달 방문자</div>
-              <b className="dg-big-num">{fmt(data.stats?.summary.monthVisitors ?? null)}<small>명</small></b>
+              <b className="dg-big-num">{fmt(monthNum)}<small>명</small></b>
               <div className="ag-card-sub">페이지뷰 {fmt(data.stats?.summary.monthViews ?? null)} · 오늘 {fmt(data.stats?.summary.todayViews ?? null)}</div>
             </div>
             <Link href="/admin/analytics" className="dg-round is-ghost" aria-label="방문자 통계 자세히">
@@ -472,12 +481,12 @@ export default function AdminHome() {
         {/* ── 작은 타일 두 개 ── */}
         <Link href="/admin/notices" className="ag-card dg-mini">
           <span className="dg-mini-k">공지</span>
-          <b>{fmt(data.noticeCount)}<small>건</small></b>
+          <b>{fmt(noticeNum)}<small>건</small></b>
           <span className="dg-mini-v">{data.latestNotice?.title || '최근 공지 없음'}</span>
         </Link>
         <Link href="/admin/products" className="ag-card dg-mini">
           <span className="dg-mini-k">제품 · 자료</span>
-          <b>{fmt(data.productCount)}<small>종</small></b>
+          <b>{fmt(productNum)}<small>종</small></b>
           <span className="dg-mini-v">자료 {fmt(data.resourceCount)}개 · 계정 {fmt(data.staffCount)}명</span>
         </Link>
 
