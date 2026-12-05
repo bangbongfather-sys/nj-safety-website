@@ -664,8 +664,50 @@
 /* 오프라인 띠는 창 위에 */
 .admin-dark.admin-glass .offline-bar { z-index: 60; }
 
-/* ── 좁은 화면: 아이콘 바는 아래쪽 독으로 ──────────────────────── */
-@media (max-width: 900px) {
+/* ── 중간 폭 (펼친 폴더블·태블릿): PC 배치 그대로, 상단바만 줄인다 ──
+   인사말 글자를 숨기고 검색 알약이 남은 폭을 다 쓰게 한다. */
+@media (min-width: 601px) and (max-width: 1100px) {
+  .ag-top { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .ag-user-hi { display: none; }
+}
+@media (min-width: 601px) and (max-width: 820px) {
+  .ag-org-name span { display: none; }
+  .ag-stage { padding: 14px 14px; gap: 12px; grid-template-columns: 56px minmax(0, 1fr); }
+  .ag-rail { width: 56px; top: 14px; }
+  .ag-window { height: calc(100vh - 28px); }
+}
+
+/* ── 세로가 짧은 화면 (펼친 폴더블 가로 방향 등) ──────────────────
+   아이콘 13개가 기본 크기로는 세로 700px 안팎 화면을 넘친다. 바가
+   화면 밖으로 밀리면 아래 버튼을 못 누르므로 버튼과 간격을 줄인다. */
+@media (min-width: 601px) and (max-height: 820px) {
+  .ag-stage { padding-block: 14px; }
+  .ag-window { height: calc(100vh - 28px); }
+  .ag-rail { top: 14px; margin-top: 64px; padding: 6px 0; gap: 1px; }
+  .ag-rail-btn { width: 38px; height: 38px; }
+  .ag-rail-btn svg { width: 17px; height: 17px; }
+  .ag-rail-btn .ag-dot { top: 2px; right: 1px; }
+  .ag-rail-sep { margin: 3px 0; }
+  .ag-top { padding-block: 12px 10px; }
+}
+
+/* ── 문의 접수함: 820px 이상이면 목록·상세를 나란히 (PC 와 같게) ──
+   globals.css 는 1000px 이하에서 위아래로 쌓는데, 유리 틀 안에서는
+   창이 세로를 다 주므로 나란히 두는 편이 한 번에 더 많이 보인다. */
+@media (min-width: 820px) {
+  .admin-dark.admin-glass .admin-main:has(.inq-page) { display: flex; flex-direction: column; min-height: 0; }
+  .admin-dark.admin-glass .admin-main:has(.inq-page) > .inq-page { flex: 1; min-height: 0; height: 100%; }
+  .admin-dark.admin-glass .inq-split { grid-template-columns: minmax(240px, 34%) minmax(0, 1fr); grid-template-rows: none; }
+  .admin-dark.admin-glass .inq-list { border-right: 1px solid var(--g-line); border-bottom: 0; }
+  .admin-dark.admin-glass .inq-body { overflow: auto; }
+}
+@media (min-width: 820px) and (max-width: 1000px) {
+  .admin-dark.admin-glass .inq-search { width: 220px; }
+  .admin-dark.admin-glass .inq-head-r { width: auto; }
+}
+
+/* ── 좁은 화면 (접은 휴대폰): 아이콘 바는 아래쪽 독으로 ───────── */
+@media (max-width: 600px) {
   .ag-stage { grid-template-columns: minmax(0, 1fr); padding: 10px 10px 92px; gap: 0; }
   .ag-window { height: auto; min-height: calc(100vh - 102px); border-radius: 24px; overflow: visible; }
   .ag-content { overflow: visible; padding: 4px 14px 20px; }
@@ -765,3 +807,35 @@
 /* 선은 막대(파랑)와 구분되게 흰색 */
 .admin-dark.admin-glass .stat-line { stroke: rgba(255, 255, 255, 0.92); }
 .admin-dark.admin-glass .acct-actions .btn { white-space: nowrap; font-size: 12px; padding: 8px 10px; }
+
+/* ── 문의 접수함 머리: 한 줄로 ───────────────────────────────────
+   왼쪽 아이콘 바에 홈이 있으니 '← 홈' 버튼은 감춘다. 제목·필터·검색이
+   한 줄에 들어가야 목록에 세로를 더 줄 수 있다. */
+.admin-dark.admin-glass .inq-head { gap: 12px 18px; margin-bottom: 14px; }
+.admin-dark.admin-glass .inq-head .eyebrow { display: none; }
+.admin-dark.admin-glass .inq-head-r a.btn { display: none; }
+/* 검색칸: 바깥 알약 하나만 보이게 — 안쪽 입력칸의 유리 테두리를 걷는다 */
+.admin-dark.admin-glass .inq-search { border-radius: 999px; background: rgba(0, 0, 0, 0.2); border-color: var(--g-line); padding: 8px 14px; }
+.admin-dark.admin-glass .inq-search:focus-within { border-color: var(--g-blue); box-shadow: 0 0 0 3px rgba(75, 107, 255, 0.25); }
+.admin-dark.admin-glass .inq-search input,
+.admin-dark.admin-glass .inq-search input:focus { background: none; border: 0; border-radius: 0; box-shadow: none; padding: 0; }
+@media (min-width: 601px) and (max-height: 820px) {
+  .admin-dark.admin-glass .inq-head { margin-bottom: 10px; }
+  .admin-dark.admin-glass .inq-head-l h1 { font-size: 22px; }
+  .admin-dark.admin-glass .inq-sum { gap: 10px; }
+  .admin-dark.admin-glass .inq-sum-card { padding: 10px 14px; gap: 10px; }
+  .admin-dark.admin-glass .inq-sum-ic { width: 34px; height: 34px; }
+  .admin-dark.admin-glass .inq-sum-ic svg { width: 16px; height: 16px; }
+  .admin-dark.admin-glass .inq-sum-card b { font-size: 20px; }
+  .admin-dark.admin-glass .inq-sum-v { display: none; }
+  .admin-dark.admin-glass .inq-page { gap: 10px; }
+}
+
+/* 접은 휴대폰: 요약 카드 3개를 한 줄에 작게 — 세로로 쌓으면 목록이 화면 밖으로 밀린다 */
+@media (max-width: 600px) {
+  .admin-dark.admin-glass .inq-sum { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .admin-dark.admin-glass .inq-sum-card { padding: 10px 12px; }
+  .admin-dark.admin-glass .inq-sum-ic,
+  .admin-dark.admin-glass .inq-sum-v { display: none; }
+  .admin-dark.admin-glass .inq-sum-card b { font-size: 20px; }
+}
