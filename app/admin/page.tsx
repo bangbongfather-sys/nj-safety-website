@@ -107,16 +107,16 @@ function Gauge({ pct }: { pct: number }) {
     <svg viewBox="0 0 240 210" className="dg-gauge" aria-hidden="true">
       <defs>
         <linearGradient id="dgGrad" x1="0" y1="1" x2="1" y2="0">
-          <stop offset="0%" stopColor="#4b6bff" />
-          <stop offset="40%" stopColor="#3fd0c9" />
-          <stop offset="72%" stopColor="#f5d04a" />
-          <stop offset="100%" stopColor="#ff8a3d" />
+          {/* 주황 한 톤의 명암만으로 — 여러 색을 섞지 않는다 */}
+          <stop offset="0%" stopColor="#7a4a2c" />
+          <stop offset="55%" stopColor="#d9722e" />
+          <stop offset="100%" stopColor="#f2b07c" />
         </linearGradient>
       </defs>
       <path d={arcPath(cx, cy, r, G_START, G_START + G_SWEEP)} className="dg-gauge-track" />
       {p > 0 ? <path d={arcPath(cx, cy, r, G_START, end)} className="dg-gauge-fill" stroke="url(#dgGrad)" /> : null}
       <circle cx={knob.x} cy={knob.y} r="9" className="dg-gauge-knob" />
-      <circle cx={knob.x} cy={knob.y} r="4" fill="#4b6bff" />
+      <circle cx={knob.x} cy={knob.y} r="4" fill="#d9722e" />
     </svg>
   );
 }
@@ -132,12 +132,12 @@ function Spark({ values }: { values: number[] }) {
     <svg viewBox={`0 0 ${w} ${h}`} className="dg-spark" preserveAspectRatio="none" aria-hidden="true">
       <defs>
         <linearGradient id="dgSpark" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#4b6bff" stopOpacity=".45" />
-          <stop offset="100%" stopColor="#4b6bff" stopOpacity="0" />
+          <stop offset="0%" stopColor="#d9722e" stopOpacity=".4" />
+          <stop offset="100%" stopColor="#d9722e" stopOpacity="0" />
         </linearGradient>
       </defs>
       <path d={area} fill="url(#dgSpark)" />
-      <path d={line} fill="none" stroke="#8fa3ff" strokeWidth="2" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+      <path d={line} fill="none" stroke="#f0a46e" strokeWidth="2" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
       <circle cx={lx} cy={ly} r="3.5" fill="#fff" />
     </svg>
   );
@@ -327,7 +327,7 @@ export default function AdminHome() {
                 {gauge ? `${gauge.compareLabel} ${fmt(gauge.compare)}명` : '불러오는 중…'}
               </span>
               {gauge && gauge.diff != null ? (
-                <span className={`ag-pill ${gauge.diff >= 0 ? 'is-green' : 'is-red'}`}>
+                <span className="ag-pill">
                   {gauge.compareLabel}보다 {gauge.diff >= 0 ? '+' : ''}{gauge.diff}%
                 </span>
               ) : null}
@@ -363,7 +363,7 @@ export default function AdminHome() {
             <div className="dg-media-meta">
               <span>최근 문의</span>
               {cur ? (
-                <span className={`ag-pill ${cur.status === 'new' ? 'is-green' : ''}`}>{cur.status === 'new' ? '새 문의' : '처리 완료'}</span>
+                <span className={`ag-pill ${cur.status === 'new' ? 'is-accent' : ''}`}>{cur.status === 'new' ? '새 문의' : '처리 완료'}</span>
               ) : null}
             </div>
             <h3 className="dg-media-title">
@@ -404,18 +404,18 @@ export default function AdminHome() {
               <div className="ag-card-title">실시간 상담</div>
               <div className="ag-card-sub">홈페이지 채팅</div>
             </div>
-            <button type="button" className="ag-toggle is-green" aria-pressed={autoRefresh} onClick={toggleAuto} title="이 화면을 30초마다 새로 불러옵니다">
+            <button type="button" className="ag-toggle" aria-pressed={autoRefresh} onClick={toggleAuto} title="이 화면을 30초마다 새로 불러옵니다">
               <i />
             </button>
           </div>
           <div className="dg-green-art" aria-hidden="true">
             <svg viewBox="0 0 96 80">
               <defs>
-                <linearGradient id="dgBub" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffffff" /><stop offset="1" stopColor="#dfe8e2" /></linearGradient>
+                <linearGradient id="dgBub" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffffff" /><stop offset="1" stopColor="#e9e3dd" /></linearGradient>
               </defs>
-              <rect x="22" y="6" width="52" height="34" rx="10" fill="#ffffff" opacity=".45" />
+              <rect x="22" y="6" width="52" height="34" rx="10" fill="#ffffff" opacity=".25" />
               <path d="M14 22a10 10 0 0 1 10-10h48a10 10 0 0 1 10 10v26a10 10 0 0 1-10 10H40l-14 12v-12h-2a10 10 0 0 1-10-10z" fill="url(#dgBub)" />
-              <circle cx="36" cy="35" r="4" fill="#29a148" /><circle cx="48" cy="35" r="4" fill="#29a148" opacity=".7" /><circle cx="60" cy="35" r="4" fill="#29a148" opacity=".45" />
+              <circle cx="36" cy="35" r="4" fill="#d9722e" /><circle cx="48" cy="35" r="4" fill="#d9722e" opacity=".65" /><circle cx="60" cy="35" r="4" fill="#d9722e" opacity=".35" />
             </svg>
           </div>
           <div className="dg-card-foot">
@@ -440,7 +440,7 @@ export default function AdminHome() {
           <div className="dg-dial" aria-hidden="true">
             <svg viewBox="0 0 64 64">
               <circle cx="32" cy="32" r="27" fill="rgba(255,255,255,.08)" stroke="rgba(255,255,255,.16)" />
-              <path d="M14 38a18 18 0 0 1 36 0" fill="none" stroke="#8a7cf0" strokeWidth="4" strokeLinecap="round" />
+              <path d="M14 38a18 18 0 0 1 36 0" fill="none" stroke="#d9722e" strokeWidth="4" strokeLinecap="round" />
               <path d="M32 38 41 25" stroke="#fff" strokeWidth="3" strokeLinecap="round" />
               <circle cx="32" cy="38" r="3.5" fill="#fff" />
             </svg>
@@ -470,7 +470,7 @@ export default function AdminHome() {
         </section>
 
         {/* ── 작은 타일 두 개 ── */}
-        <Link href="/admin/notices" className="ag-card dg-mini is-blue">
+        <Link href="/admin/notices" className="ag-card dg-mini">
           <span className="dg-mini-k">공지</span>
           <b>{fmt(data.noticeCount)}<small>건</small></b>
           <span className="dg-mini-v">{data.latestNotice?.title || '최근 공지 없음'}</span>
