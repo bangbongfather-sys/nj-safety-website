@@ -1,0 +1,183 @@
+/* 관리자 홈 대시보드 — 레퍼런스의 위젯 배치(12칸 격자).
+ *   1행  게이지(5칸, 2행 차지) | 미디어 카드(7칸)
+ *   2행                       | 초록 카드(4칸) | 회색 카드(3칸)
+ *   3행  큰 숫자(5칸)          | 작은 타일 2칸 ×2 | LIVE(3칸)
+ */
+.dg { display: flex; flex-direction: column; gap: 12px; padding-top: 4px; }
+.dg-top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; min-height: 28px; }
+.dg-date { font-size: 12.5px; color: var(--muted-2); font-weight: 600; }
+.dg-resume {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 6px 12px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08); border: 1px solid var(--g-line);
+  color: var(--text); font-size: 12.5px; text-decoration: none;
+}
+.dg-resume:hover { background: rgba(255, 255, 255, 0.14); }
+.dg-resume svg { width: 14px; height: 14px; }
+
+.dg-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 14px; }
+.dg-quota { grid-column: 1 / span 5; grid-row: 1 / span 2; display: flex; flex-direction: column; }
+.dg-media { grid-column: 6 / span 7; grid-row: 1; }
+.dg-green { grid-column: 6 / span 4; grid-row: 2; }
+.dg-deploy { grid-column: 10 / span 3; grid-row: 2; }
+.dg-big { grid-column: 1 / span 5; grid-row: 3; }
+.dg-grid > .dg-mini:nth-of-type(1) { grid-column: 6 / span 2; grid-row: 3; }
+.dg-grid > .dg-mini:nth-of-type(2) { grid-column: 8 / span 2; grid-row: 3; }
+.dg-live { grid-column: 10 / span 3; grid-row: 3; }
+
+/* ── 게이지 카드 ── */
+.dg-gauge-wrap { position: relative; margin: 6px auto 0; width: min(100%, 330px); aspect-ratio: 240 / 210; }
+.dg-gauge { width: 100%; height: 100%; display: block; overflow: visible; }
+.dg-gauge-track { fill: none; stroke: rgba(255, 255, 255, 0.1); stroke-width: 11; stroke-linecap: round; }
+.dg-gauge-fill { fill: none; stroke-width: 11; stroke-linecap: round; }
+.dg-gauge-knob { fill: #fff; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.5)); }
+.dg-gauge-center {
+  position: absolute; left: 0; right: 0; top: 30%;
+  display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center;
+}
+.dg-gauge-label { font-size: 10.5px; letter-spacing: 0.14em; color: var(--muted-2); font-weight: 600; }
+.dg-gauge-num { font-size: clamp(40px, 4.4vw, 56px); font-weight: 700; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+.dg-gauge-num small { font-size: 0.42em; font-weight: 600; margin-left: 3px; color: var(--muted); }
+.dg-gauge-meta { font-size: 12px; color: var(--muted-2); }
+.dg-gauge-top { position: absolute; top: -4px; left: 50%; transform: translateX(-50%); font-size: 11px; color: var(--muted-2); white-space: nowrap; }
+.dg-gauge-min, .dg-gauge-max { position: absolute; bottom: 2px; font-size: 11px; color: var(--muted-2); font-variant-numeric: tabular-nums; }
+.dg-gauge-min { left: 22%; }
+.dg-gauge-max { right: 20%; }
+
+.dg-quick { margin-top: auto; padding-top: 14px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.dg-qtile {
+  position: relative;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  min-height: 92px; padding: 12px 8px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--g-line);
+  color: var(--text); text-decoration: none; font-size: 12.5px; font-weight: 600; text-align: center;
+  transition: background 0.2s, transform 0.2s;
+}
+.dg-qtile svg { width: 20px; height: 20px; }
+.dg-qtile:hover { background: rgba(255, 255, 255, 0.13); transform: translateY(-2px); }
+.dg-qtile.is-on { background: var(--g-blue); border-color: transparent; box-shadow: 0 14px 30px -14px rgba(75, 107, 255, 0.95); }
+.dg-qtile em {
+  position: absolute; top: 8px; right: 8px;
+  min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px;
+  background: #fff; color: var(--g-blue); font: 700 11px/20px "Inter", sans-serif; font-style: normal;
+}
+.dg-qtile:not(.is-on) em { background: var(--g-red); color: #fff; }
+
+/* ── 미디어 카드 ── */
+.dg-media { display: grid; grid-template-columns: 150px minmax(0, 1fr) 44px; gap: 18px; align-items: center; }
+.dg-art {
+  aspect-ratio: 1; border-radius: 16px; position: relative; overflow: hidden;
+  background:
+    radial-gradient(circle at 75% 20%, rgba(120, 190, 255, 0.55), transparent 55%),
+    radial-gradient(circle at 20% 85%, rgba(150, 60, 255, 0.7), transparent 60%),
+    linear-gradient(150deg, #1f3cff, #5b2bd9);
+  display: grid; place-items: center;
+  box-shadow: 0 16px 30px -16px rgba(40, 40, 200, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+.dg-art b { font-size: 38px; font-weight: 800; letter-spacing: -0.02em; color: #fff; }
+.dg-art span { position: absolute; left: 10px; bottom: 9px; font-size: 9px; letter-spacing: 0.14em; font-weight: 700; color: rgba(255, 255, 255, 0.85); }
+.dg-media-body { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.dg-media-meta { display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: var(--muted-2); }
+.dg-media-title { margin: 2px 0 0; font-size: 18px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dg-media-sub { margin: 0; font-size: 12px; color: var(--muted-2); min-height: 1.4em; }
+.dg-controls { display: flex; align-items: center; gap: 14px; margin-top: 10px; }
+.dg-ctl {
+  width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+  background: transparent; border: 0; color: rgba(255, 255, 255, 0.75); cursor: pointer; text-decoration: none;
+}
+.dg-ctl svg { width: 15px; height: 15px; }
+.dg-ctl:hover:not(:disabled) { background: rgba(255, 255, 255, 0.1); color: #fff; }
+.dg-ctl:disabled { opacity: 0.3; cursor: default; }
+.dg-ctl.is-main { width: 50px; height: 50px; background: #fff; color: #1c1814; box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.7); }
+.dg-ctl.is-main:hover { background: #f2eee9; color: #1c1814; }
+.dg-ctl.is-main svg { width: 18px; height: 18px; }
+.dg-vbar { display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: center; }
+.dg-vbar-track { position: relative; width: 6px; height: 110px; border-radius: 999px; background: rgba(255, 255, 255, 0.14); overflow: hidden; }
+.dg-vbar-track i { position: absolute; left: 0; right: 0; bottom: 0; background: #fff; border-radius: 999px; }
+.dg-vbar span { font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.dg-vbar small { font-size: 10px; color: var(--muted-2); }
+
+/* ── 초록 / 회색 카드 ── */
+.dg-green, .dg-deploy { display: flex; flex-direction: column; min-height: 230px; }
+.dg-green {
+  background: linear-gradient(160deg, #3dd26a, #22a447);
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow: 0 24px 50px -24px rgba(34, 164, 71, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+.dg-green .ag-card-sub { color: rgba(255, 255, 255, 0.75); }
+.dg-green-art { flex: 1; display: grid; place-items: center; }
+.dg-green-art svg { width: 108px; filter: drop-shadow(0 14px 18px rgba(0, 60, 20, 0.35)); }
+.dg-dial { flex: 1; display: grid; place-items: center; }
+.dg-dial svg { width: 74px; filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.4)); }
+.dg-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.dg-foot-stat { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: rgba(255, 255, 255, 0.85); }
+.dg-foot-stat b { font-size: 14px; font-variant-numeric: tabular-nums; }
+.dg-round {
+  width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; flex: none;
+  background: rgba(0, 0, 0, 0.18); color: #fff; text-decoration: none; border: 1px solid rgba(255, 255, 255, 0.18);
+}
+.dg-round svg { width: 15px; height: 15px; }
+.dg-round:hover { background: rgba(0, 0, 0, 0.3); }
+.dg-round.is-ghost { background: rgba(255, 255, 255, 0.08); border-color: var(--g-line); }
+.dg-round.is-ghost:hover { background: rgba(255, 255, 255, 0.15); }
+
+/* ── 큰 숫자 + 작은 타일 + LIVE ── */
+.dg-big { display: flex; flex-direction: column; gap: 6px; }
+.dg-big-num { display: block; margin: 4px 0 2px; font-size: 40px; font-weight: 700; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+.dg-big-num small { font-size: 0.42em; color: var(--muted); margin-left: 3px; font-weight: 600; }
+.dg-spark { width: 100%; height: 56px; display: block; margin-top: 4px; }
+.dg-spark-axis { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--muted-2); }
+
+.dg-mini {
+  display: flex; flex-direction: column; gap: 4px; min-height: 140px;
+  color: var(--text); text-decoration: none; transition: transform 0.2s, background 0.2s;
+}
+.dg-mini:hover { transform: translateY(-2px); background: rgba(255, 255, 255, 0.1); }
+.dg-mini.is-blue { background: linear-gradient(160deg, #5a78ff, #3e5cf2); border-color: rgba(255, 255, 255, 0.2); box-shadow: 0 20px 40px -22px rgba(75, 107, 255, 0.95); }
+.dg-mini.is-blue:hover { background: linear-gradient(160deg, #6684ff, #4766f6); }
+.dg-mini-k { font-size: 12.5px; font-weight: 700; }
+.dg-mini b { margin-top: auto; font-size: 30px; font-weight: 700; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+.dg-mini b small { font-size: 0.45em; margin-left: 2px; opacity: 0.8; }
+.dg-mini-v { font-size: 11.5px; color: rgba(255, 255, 255, 0.72); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.dg-live {
+  display: flex; flex-direction: column; justify-content: space-between; min-height: 140px;
+  background: radial-gradient(circle at 60% 45%, rgba(52, 199, 89, 0.18), transparent 55%), rgba(10, 8, 7, 0.38);
+  color: var(--text); text-decoration: none; overflow: hidden;
+}
+.dg-live:hover { background: radial-gradient(circle at 60% 45%, rgba(52, 199, 89, 0.26), transparent 55%), rgba(10, 8, 7, 0.45); }
+.dg-live-tag {
+  align-self: flex-start; display: inline-flex; align-items: center; gap: 6px;
+  font-size: 10.5px; font-weight: 800; letter-spacing: 0.12em;
+  padding: 4px 9px; border-radius: 999px; background: rgba(255, 255, 255, 0.1);
+}
+.dg-live-tag::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--g-red); box-shadow: 0 0 0 3px rgba(255, 69, 58, 0.25); }
+.dg-live-orb {
+  position: absolute; left: 60%; top: 42%; width: 14px; height: 14px; border-radius: 50%;
+  background: #5fe38a; box-shadow: 0 0 18px 6px rgba(95, 227, 138, 0.55);
+  animation: dgPulse 2.4s ease-in-out infinite;
+}
+@keyframes dgPulse { 50% { box-shadow: 0 0 30px 12px rgba(95, 227, 138, 0.35); transform: scale(1.1); } }
+.dg-live-text { display: flex; flex-direction: column; gap: 2px; position: relative; }
+.dg-live-text b { font-size: 14px; }
+.dg-live-text span { font-size: 11.5px; color: var(--muted-2); }
+
+@media (max-width: 1240px) {
+  .dg-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .dg-grid > * { grid-row: auto !important; }
+  .dg-quota, .dg-media, .dg-big, .dg-live { grid-column: 1 / -1 !important; }
+  .dg-green { grid-column: 1 / span 3 !important; }
+  .dg-deploy { grid-column: 4 / span 3 !important; }
+  .dg-grid > .dg-mini:nth-of-type(1) { grid-column: 1 / span 3 !important; }
+  .dg-grid > .dg-mini:nth-of-type(2) { grid-column: 4 / span 3 !important; }
+}
+@media (max-width: 640px) {
+  .dg-media { grid-template-columns: 96px minmax(0, 1fr); }
+  .dg-vbar { display: none; }
+  .dg-art b { font-size: 26px; }
+  .dg-media-title { font-size: 15.5px; white-space: normal; }
+  .dg-controls { gap: 6px; }
+  .dg-green, .dg-deploy { grid-column: 1 / -1 !important; min-height: 200px; }
+}

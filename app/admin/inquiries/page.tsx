@@ -22,7 +22,7 @@
  */
 
 import Link from 'next/link';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, useRef } from 'react';
 import { useAdmin } from '@/components/admin/AdminContext';
 import { BADGE_CACHE_KEY } from '@/components/admin/Sidebar';
 import { normalize, toChosung } from '@/lib/search';
@@ -215,10 +215,33 @@ export default function InquiriesAdminPage() {
     [items, filter, query],
   );
 
+  // 대시보드의 '최근 문의' 카드에서 들어오면 주소 끝에 #문의번호 가 붙어
+  // 온다. 목록을 받은 직후 그 문의를 연다(처리완료여도 보이게 '전체'로).
+  // 아래 '맨 위 고르기' 규칙이 같은 순간에 덮어쓰지 않도록 ref 로 넘긴다
+  // — 두 effect 가 한 번에 돌 때 상태값은 아직 바뀌기 전이라서.
+  const hashPick = useRef<string | null>(null);
+  useEffect(() => {
+    if (!items) return;
+    let id = '';
+    try { id = decodeURIComponent(window.location.hash.slice(1)); } catch { id = ''; }
+    if (!id || !items.some((i) => i.id === id)) return;
+    hashPick.current = id;
+    setFilter('all');
+    setQuery('');
+    setSelectedId(id);
+    setMobileDetail(true);
+  }, [items]);
+
   // 목록이 바뀌면 고른 문의가 사라질 수 있다. 그럴 땐 맨 위로.
   useEffect(() => {
     if (shown.length === 0) {
       setSelectedId(null);
+      return;
+    }
+    const want = hashPick.current;
+    if (want && shown.some((i) => i.id === want)) {
+      hashPick.current = null;
+      setSelectedId(want);
       return;
     }
     if (!selectedId || !shown.some((i) => i.id === selectedId)) {
@@ -242,6 +265,15 @@ export default function InquiriesAdminPage() {
     }
     return out;
   }, [shown]);
+
+  // 머리 요약 카드 — 레퍼런스 청구서 화면의 세 숫자 자리.
+  const summary = useMemo(() => {
+    const all = items ?? [];
+    const ym = new Date().toISOString().slice(0, 7);
+    const thisMonth = all.filter((i) => (i.receivedAt ?? '').slice(0, 7) === ym).length;
+    const done = all.length - newCount;
+    return { thisMonth, rate: all.length ? Math.round((done / all.length) * 100) : 0, done };
+  }, [items, newCount]);
 
   const TABS: { key: Filter; label: string }[] = [
     { key: 'all', label: `전체 ${items ? items.length : ''}` },
@@ -292,6 +324,29 @@ export default function InquiriesAdminPage() {
           <Link href="/admin" className="btn">← 홈</Link>
         </div>
       </header>
+
+      {items !== null ? (
+        <div className="inq-sum">
+          <div className="inq-sum-card">
+            <span className="inq-sum-ic is-red" aria-hidden="true">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M2.5 4.5h11v7a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1zM2.5 4.5 8 9l5.5-4.5" /></svg>
+            </span>
+            <div><span className="inq-sum-k">새 문의</span><b>{newCount}<small>건</small></b><span className="inq-sum-v">답을 기다리는 문의</span></div>
+          </div>
+          <div className="inq-sum-card">
+            <span className="inq-sum-ic is-blue" aria-hidden="true">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5" /><path d="M2.5 6.5h11M5.5 2v3M10.5 2v3" /></svg>
+            </span>
+            <div><span className="inq-sum-k">이번 달 접수</span><b>{summary.thisMonth}<small>건</small></b><span className="inq-sum-v">전체 {items.length}건</span></div>
+          </div>
+          <div className="inq-sum-card">
+            <span className="inq-sum-ic is-green" aria-hidden="true">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m3.5 8.5 3 3 6-7" /></svg>
+            </span>
+            <div><span className="inq-sum-k">처리율</span><b>{summary.rate}<small>%</small></b><span className="inq-sum-v">처리완료 {summary.done}건</span></div>
+          </div>
+        </div>
+      ) : null}
 
       {err ? <p className="admin-err">에러: {err}</p> : null}
 

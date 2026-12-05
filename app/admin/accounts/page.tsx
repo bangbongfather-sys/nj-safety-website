@@ -299,6 +299,10 @@ function StaffCard({
       <div className="acct-list">
         {(view?.users ?? []).map((u) => (
           <div className="acct-row" key={u.id}>
+            {/* 팀 카드 머리 — 이름 첫 글자 아바타, 24시간 안에 로그인했으면 초록 점 */}
+            <span className={`acct-avatar${u.lastLoginAt && Date.now() - new Date(u.lastLoginAt).getTime() < 86_400_000 ? ' is-recent' : ''}`} aria-hidden="true">
+              {(u.displayName || u.id).slice(0, 1).toUpperCase()}
+            </span>
             <div className="acct-main">
               <code className="acct-id">{u.id}</code>
               {u.displayName && u.displayName !== u.id ? (

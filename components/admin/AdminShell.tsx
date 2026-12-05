@@ -7,6 +7,7 @@ import { AdminProvider, useAdmin } from './AdminContext';
 import { useTheme, type Resolved, type ThemePref } from '@/lib/admin/useTheme';
 import PatLoginForm from './PatLoginForm';
 import Sidebar from './Sidebar';
+import GlassTopbar from './GlassTopbar';
 import OfflineBar from './OfflineBar';
 import SwRegistrar from './SwRegistrar';
 
@@ -28,7 +29,15 @@ import SwRegistrar from './SwRegistrar';
  * 미리보기가 실제 사이트와 달라 보이면 편집기의 의미가 없다.
  *
  * 밤 작업용 다크모드는 lib/admin/useTheme 이 관리한다 (자동/밝게/어둡게).
+ *
+ * 2026-12 개편: 관리자 크롬은 유리 테마 하나로 통일했다. 흐린 배경
+ * 위에 왼쪽 아이콘 바와 유리 창이 떠 있고, 홈도 같은 틀 안에서
+ * 대시보드로 보인다. 래퍼는 `admin-dark admin-glass` — 다크 테마의
+ * 교정 규칙을 받으면서 app/admin/admin-glass.css 가 색을 유리 값으로
+ * 다시 정의한다. 편집기(전체 화면)는 여전히 이 틀 밖이다.
  */
+
+const GLASS = 'admin-dark admin-glass';
 
 /** 홈의 "이어서 하기" 칩이 가리킬 수 있는 작업 화면들. */
 const RESUMABLE: { prefix: string; label: string }[] = [
@@ -58,9 +67,8 @@ export function useAdminTheme(): ThemeCtx {
 
 function Gate({ children }: { children: ReactNode }) {
   const { state } = useAdmin();
-  const { resolved } = useAdminTheme();
   const pathname = usePathname() ?? '';
-  const themeClass = resolved === 'dark' ? 'admin-dark' : 'admin-light';
+  const themeClass = GLASS;
   const isFullBleed =
     pathname.startsWith('/admin/edit') ||
     pathname.startsWith('/admin/about/edit') ||
@@ -112,22 +120,16 @@ function Gate({ children }: { children: ReactNode }) {
     );
   }
 
-  if (isHome) {
-    return (
-      <div className={`${themeClass} adm-home-root`}>
-        {children}
-        <OfflineBar />
-      </div>
-    );
-  }
-
   return (
     <div className={themeClass}>
-      <div className="admin-app">
+      <div className={`ag-stage${isHome ? ' is-home' : ''}`}>
         <Sidebar />
-        <main className="admin-main">{children}</main>
-        <OfflineBar />
+        <div className="ag-window">
+          <GlassTopbar />
+          <main className="admin-main ag-content">{children}</main>
+        </div>
       </div>
+      <OfflineBar />
     </div>
   );
 }
