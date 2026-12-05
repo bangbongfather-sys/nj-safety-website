@@ -181,3 +181,25 @@
   .dg-controls { gap: 6px; }
   .dg-green, .dg-deploy { grid-column: 1 / -1 !important; min-height: 200px; }
 }
+
+/* 중간 폭 (펼친 폴더블·태블릿): 한 줄에 하나씩 쌓지 않고 두 칸으로.
+ *   게이지(2행) | 초록 카드
+ *               | 사이트 반영
+ *   최근 문의 (가로 전체)
+ *   큰 숫자     | LIVE
+ *   공지        | 제품·자료
+ */
+@media (min-width: 821px) and (max-width: 1240px) {
+  .dg-quota { grid-column: 1 / span 3 !important; grid-row: 1 / span 2 !important; }
+  .dg-green { grid-column: 4 / span 3 !important; grid-row: 1 !important; min-height: 0; }
+  .dg-deploy { grid-column: 4 / span 3 !important; grid-row: 2 !important; min-height: 0; }
+  .dg-media { grid-column: 1 / -1 !important; grid-row: 3 !important; }
+  .dg-big { grid-column: 1 / span 3 !important; grid-row: 4 !important; }
+  .dg-live { grid-column: 4 / span 3 !important; grid-row: 4 !important; }
+  .dg-grid > .dg-mini:nth-of-type(1) { grid-column: 1 / span 3 !important; grid-row: 5 !important; }
+  .dg-grid > .dg-mini:nth-of-type(2) { grid-column: 4 / span 3 !important; grid-row: 5 !important; }
+  .dg-quick { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .dg-qtile { min-height: 80px; font-size: 12px; padding: 10px 4px; }
+  .dg-green-art svg { width: 84px; }
+  .dg-dial svg { width: 60px; }
+}
