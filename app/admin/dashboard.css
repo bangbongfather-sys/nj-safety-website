@@ -57,24 +57,25 @@
 }
 .dg-qtile svg { width: 20px; height: 20px; }
 .dg-qtile:hover { background: rgba(255, 255, 255, 0.13); transform: translateY(-2px); }
-.dg-qtile.is-on { background: var(--g-blue); border-color: transparent; box-shadow: 0 14px 30px -14px rgba(75, 107, 255, 0.95); }
+.dg-qtile.is-on { background: rgba(255, 255, 255, 0.12); border-color: var(--g-line-hi); }
+.dg-qtile.is-on svg { color: var(--g-accent-text); }
 .dg-qtile em {
   position: absolute; top: 8px; right: 8px;
   min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px;
-  background: #fff; color: var(--g-blue); font: 700 11px/20px "Inter", sans-serif; font-style: normal;
+  background: var(--g-accent); color: #fff; font: 700 11px/20px "Inter", sans-serif; font-style: normal;
 }
-.dg-qtile:not(.is-on) em { background: var(--g-red); color: #fff; }
 
 /* ── 미디어 카드 ── */
 .dg-media { display: grid; grid-template-columns: 150px minmax(0, 1fr) 44px; gap: 18px; align-items: center; }
 .dg-art {
   aspect-ratio: 1; border-radius: 16px; position: relative; overflow: hidden;
+  /* 따뜻한 흑갈색 위에 주황빛이 은은하게 — 보라·파랑 대신 */
   background:
-    radial-gradient(circle at 75% 20%, rgba(120, 190, 255, 0.55), transparent 55%),
-    radial-gradient(circle at 20% 85%, rgba(150, 60, 255, 0.7), transparent 60%),
-    linear-gradient(150deg, #1f3cff, #5b2bd9);
+    radial-gradient(circle at 78% 18%, rgba(240, 164, 110, 0.35), transparent 55%),
+    linear-gradient(150deg, #5b4537, #261e19);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   display: grid; place-items: center;
-  box-shadow: 0 16px 30px -16px rgba(40, 40, 200, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  box-shadow: 0 16px 30px -16px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.15);
 }
 .dg-art b { font-size: 38px; font-weight: 800; letter-spacing: -0.02em; color: #fff; }
 .dg-art span { position: absolute; left: 10px; bottom: 9px; font-size: 9px; letter-spacing: 0.14em; font-weight: 700; color: rgba(255, 255, 255, 0.85); }
@@ -101,14 +102,9 @@
 
 /* ── 초록 / 회색 카드 ── */
 .dg-green, .dg-deploy { display: flex; flex-direction: column; min-height: 230px; }
-.dg-green {
-  background: linear-gradient(160deg, #3dd26a, #22a447);
-  border-color: rgba(255, 255, 255, 0.22);
-  box-shadow: 0 24px 50px -24px rgba(34, 164, 71, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.3);
-}
-.dg-green .ag-card-sub { color: rgba(255, 255, 255, 0.75); }
+/* 상담 카드도 다른 카드와 같은 유리 — 초록 면은 두지 않는다 */
 .dg-green-art { flex: 1; display: grid; place-items: center; }
-.dg-green-art svg { width: 108px; filter: drop-shadow(0 14px 18px rgba(0, 60, 20, 0.35)); }
+.dg-green-art svg { width: 108px; filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.35)); }
 .dg-dial { flex: 1; display: grid; place-items: center; }
 .dg-dial svg { width: 74px; filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.4)); }
 .dg-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
@@ -135,8 +131,7 @@
   color: var(--text); text-decoration: none; transition: transform 0.2s, background 0.2s;
 }
 .dg-mini:hover { transform: translateY(-2px); background: rgba(255, 255, 255, 0.1); }
-.dg-mini.is-blue { background: linear-gradient(160deg, #5a78ff, #3e5cf2); border-color: rgba(255, 255, 255, 0.2); box-shadow: 0 20px 40px -22px rgba(75, 107, 255, 0.95); }
-.dg-mini.is-blue:hover { background: linear-gradient(160deg, #6684ff, #4766f6); }
+
 .dg-mini-k { font-size: 12.5px; font-weight: 700; }
 .dg-mini b { margin-top: auto; font-size: 30px; font-weight: 700; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; }
 .dg-mini b small { font-size: 0.45em; margin-left: 2px; opacity: 0.8; }
@@ -144,22 +139,22 @@
 
 .dg-live {
   display: flex; flex-direction: column; justify-content: space-between; min-height: 140px;
-  background: radial-gradient(circle at 60% 45%, rgba(52, 199, 89, 0.18), transparent 55%), rgba(10, 8, 7, 0.38);
+  background: radial-gradient(circle at 60% 45%, rgba(217, 114, 46, 0.14), transparent 55%), rgba(10, 8, 7, 0.32);
   color: var(--text); text-decoration: none; overflow: hidden;
 }
-.dg-live:hover { background: radial-gradient(circle at 60% 45%, rgba(52, 199, 89, 0.26), transparent 55%), rgba(10, 8, 7, 0.45); }
+.dg-live:hover { background: radial-gradient(circle at 60% 45%, rgba(217, 114, 46, 0.22), transparent 55%), rgba(10, 8, 7, 0.4); }
 .dg-live-tag {
   align-self: flex-start; display: inline-flex; align-items: center; gap: 6px;
   font-size: 10.5px; font-weight: 800; letter-spacing: 0.12em;
   padding: 4px 9px; border-radius: 999px; background: rgba(255, 255, 255, 0.1);
 }
-.dg-live-tag::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--g-red); box-shadow: 0 0 0 3px rgba(255, 69, 58, 0.25); }
+.dg-live-tag::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--g-accent); box-shadow: 0 0 0 3px var(--g-accent-soft); }
 .dg-live-orb {
   position: absolute; left: 60%; top: 42%; width: 14px; height: 14px; border-radius: 50%;
-  background: #5fe38a; box-shadow: 0 0 18px 6px rgba(95, 227, 138, 0.55);
+  background: var(--g-accent-hi); box-shadow: 0 0 18px 6px rgba(217, 114, 46, 0.5);
   animation: dgPulse 2.4s ease-in-out infinite;
 }
-@keyframes dgPulse { 50% { box-shadow: 0 0 30px 12px rgba(95, 227, 138, 0.35); transform: scale(1.1); } }
+@keyframes dgPulse { 50% { box-shadow: 0 0 30px 12px rgba(217, 114, 46, 0.3); transform: scale(1.1); } }
 .dg-live-text { display: flex; flex-direction: column; gap: 2px; position: relative; }
 .dg-live-text b { font-size: 14px; }
 .dg-live-text span { font-size: 11.5px; color: var(--muted-2); }

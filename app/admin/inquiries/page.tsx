@@ -328,19 +328,19 @@ export default function InquiriesAdminPage() {
       {items !== null ? (
         <div className="inq-sum">
           <div className="inq-sum-card">
-            <span className="inq-sum-ic is-red" aria-hidden="true">
+            <span className="inq-sum-ic is-accent" aria-hidden="true">
               <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M2.5 4.5h11v7a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1zM2.5 4.5 8 9l5.5-4.5" /></svg>
             </span>
             <div><span className="inq-sum-k">새 문의</span><b>{newCount}<small>건</small></b><span className="inq-sum-v">답을 기다리는 문의</span></div>
           </div>
           <div className="inq-sum-card">
-            <span className="inq-sum-ic is-blue" aria-hidden="true">
+            <span className="inq-sum-ic" aria-hidden="true">
               <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5" /><path d="M2.5 6.5h11M5.5 2v3M10.5 2v3" /></svg>
             </span>
             <div><span className="inq-sum-k">이번 달 접수</span><b>{summary.thisMonth}<small>건</small></b><span className="inq-sum-v">전체 {items.length}건</span></div>
           </div>
           <div className="inq-sum-card">
-            <span className="inq-sum-ic is-green" aria-hidden="true">
+            <span className="inq-sum-ic" aria-hidden="true">
               <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m3.5 8.5 3 3 6-7" /></svg>
             </span>
             <div><span className="inq-sum-k">처리율</span><b>{summary.rate}<small>%</small></b><span className="inq-sum-v">처리완료 {summary.done}건</span></div>
