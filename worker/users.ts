@@ -261,3 +261,33 @@ export async function getSessionSecret(
     .first<{ value: string }>();
   return settled?.value ?? created;
 }
+
+
+/* ── 방문자 통계: 월 목표 · 이번 주 할 일 체크 ────────────────────────
+ * admin_settings 를 함께 쓰되, 키를 아래 두 형식으로만 받는다 — 토큰이나
+ * 서명키 같은 다른 설정을 이 경로로 읽거나 덮어쓰지 못하게.
+ *   visit_goal:YYYY-MM      그 달 목표 방문자 수
+ *   strategy_done:YYYY-Www  그 주에 끝낸 할 일 id 목록(JSON)
+ */
+const PLAN_KEY = /^(visit_goal:\d{4}-\d{2}|strategy_done:\d{4}-W\d{2})$/;
+
+export async function getPlanValue(db: D1Database, key: string): Promise<string | null> {
+  if (!PLAN_KEY.test(key)) return null;
+  const row = await db
+    .prepare('SELECT value FROM admin_settings WHERE key = ?')
+    .bind(key)
+    .first<{ value: string }>();
+  return row?.value ?? null;
+}
+
+export async function setPlanValue(db: D1Database, key: string, value: string): Promise<boolean> {
+  if (!PLAN_KEY.test(key) || value.length > 2000) return false;
+  await db
+    .prepare(
+      `INSERT INTO admin_settings (key, value) VALUES (?, ?)
+       ON CONFLICT(key) DO UPDATE SET value = excluded.value`,
+    )
+    .bind(key, value)
+    .run();
+  return true;
+}
