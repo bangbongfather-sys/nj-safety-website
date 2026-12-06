@@ -37,6 +37,8 @@ import {
   deleteUser,
   ensureSchema,
   findUser,
+  getPlanValue,
+  setPlanValue,
   getSessionSecret,
   listUsers,
   setPassword,
@@ -992,6 +994,52 @@ async function handlePageView(req: Request, env: Env, ctx: ExecutionContext): Pr
   return done;
 }
 
+/**
+ * `GET/PUT /api/admin/analytics/plan` — 통계 화면의 월 목표와 이번 주
+ * 할 일 체크 상태. 직원 모두가 같은 값을 보도록 서버에 둔다.
+ *   GET ?month=YYYY-MM&week=YYYY-Www → { goal, done }
+ *   PUT { month, goal } 또는 { week, done: string[] }
+ */
+async function handleAnalyticsPlan(req: Request, env: Env, url: URL): Promise<Response> {
+  const r = await authenticate(req, env);
+  if (!r.ok) return r.res;
+  const db = requireDb(env);
+  if (!db) return json({ ok: false, error: '저장소가 없습니다.' }, 503);
+
+  const MONTH = /^\d{4}-\d{2}$/;
+  const WEEK = /^\d{4}-W\d{2}$/;
+  if (req.method === 'GET') {
+    const month = url.searchParams.get('month') ?? '';
+    const week = url.searchParams.get('week') ?? '';
+    const goalRaw = MONTH.test(month) ? await getPlanValue(db, `visit_goal:${month}`) : null;
+    const doneRaw = WEEK.test(week) ? await getPlanValue(db, `strategy_done:${week}`) : null;
+    let done: string[] = [];
+    try { done = doneRaw ? (JSON.parse(doneRaw) as string[]).filter((x) => typeof x === 'string') : []; } catch { done = []; }
+    const goal = goalRaw != null && Number.isFinite(Number(goalRaw)) ? Number(goalRaw) : null;
+    return json({ ok: true, goal, done });
+  }
+
+  let body: { month?: string; goal?: number; week?: string; done?: unknown };
+  try { body = (await req.json()) as typeof body; } catch { return json({ ok: false, error: '잘못된 요청입니다.' }, 400); }
+  if (body.month !== undefined) {
+    const goal = Math.round(Number(body.goal));
+    if (!MONTH.test(String(body.month)) || !Number.isFinite(goal) || goal < 1 || goal > 1_000_000) {
+      return json({ ok: false, error: '목표는 1 이상의 숫자로 입력해 주세요.' }, 400);
+    }
+    await setPlanValue(db, `visit_goal:${body.month}`, String(goal));
+    return json({ ok: true, goal });
+  }
+  if (body.week !== undefined) {
+    if (!WEEK.test(String(body.week)) || !Array.isArray(body.done)) {
+      return json({ ok: false, error: '잘못된 요청입니다.' }, 400);
+    }
+    const done = [...new Set(body.done.filter((x): x is string => typeof x === 'string' && /^[a-z0-9-]{1,40}$/.test(x)))].slice(0, 30);
+    await setPlanValue(db, `strategy_done:${body.week}`, JSON.stringify(done));
+    return json({ ok: true, done });
+  }
+  return json({ ok: false, error: '바꿀 값이 없습니다.' }, 400);
+}
+
 /** `GET /api/admin/stats` — 관리자 화면이 그릴 숫자들. */
 async function handleStats(req: Request, env: Env, url: URL): Promise<Response> {
   const r = await authenticate(req, env);
@@ -1602,6 +1650,9 @@ export default {
 
     if (url.pathname === '/api/admin/stats' && req.method === 'GET') {
       return handleStats(req, env, url);
+    }
+    if (url.pathname === '/api/admin/analytics/plan' && (req.method === 'GET' || req.method === 'PUT')) {
+      return handleAnalyticsPlan(req, env, url);
     }
 
     if (url.pathname === '/api/admin/chat/sessions' && req.method === 'GET') {
