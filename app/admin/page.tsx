@@ -139,7 +139,7 @@ function Spark({ values }: { values: number[] }) {
       </defs>
       <path d={area} fill="url(#dgSpark)" />
       <path d={line} fill="none" stroke="#f0a46e" strokeWidth="2" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
-      <circle cx={lx} cy={ly} r="3.5" fill="#fff" />
+      <circle cx={lx} cy={ly} r="3.5" fill="currentColor" />
     </svg>
   );
 }
@@ -448,10 +448,10 @@ export default function AdminHome() {
           </div>
           <div className="dg-dial" aria-hidden="true">
             <svg viewBox="0 0 64 64">
-              <circle cx="32" cy="32" r="27" fill="rgba(255,255,255,.08)" stroke="rgba(255,255,255,.16)" />
+              <circle cx="32" cy="32" r="27" fill="currentColor" fillOpacity=".08" stroke="currentColor" strokeOpacity=".16" />
               <path d="M14 38a18 18 0 0 1 36 0" fill="none" stroke="#d9722e" strokeWidth="4" strokeLinecap="round" />
-              <path d="M32 38 41 25" stroke="#fff" strokeWidth="3" strokeLinecap="round" />
-              <circle cx="32" cy="38" r="3.5" fill="#fff" />
+              <path d="M32 38 41 25" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+              <circle cx="32" cy="38" r="3.5" fill="currentColor" />
             </svg>
           </div>
           <div className="dg-card-foot">

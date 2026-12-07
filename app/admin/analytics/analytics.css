@@ -8,7 +8,7 @@
 .an2-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .an2-head h1 { margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.02em; }
 .an2-eyebrow { font-size: 11px; font-weight: 600; color: var(--muted-2); }
-.an2-seg { display: inline-flex; align-items: center; gap: 3px; padding: 3px; border-radius: 999px; background: rgba(0, 0, 0, 0.2); border: 1px solid var(--g-line); }
+.an2-seg { display: inline-flex; align-items: center; gap: 3px; padding: 3px; border-radius: 999px; background: var(--well); border: 1px solid var(--g-line); }
 .an2-seg button {
   border: 0; background: none; color: var(--muted); font: inherit; font-size: 12.5px; font-weight: 600;
   padding: 7px 14px; border-radius: 999px; cursor: pointer; transition: background 0.2s, color 0.2s;
@@ -49,12 +49,12 @@
 .an2-tip b { font-weight: 700; }
 .an2-legend { display: flex; justify-content: flex-end; gap: 16px; font-size: 11.5px; color: var(--muted-2); margin-top: 4px; }
 .an2-legend i { display: inline-block; width: 12px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
-.an2-legend i.bar { background: rgba(255, 255, 255, 0.22); }
+.an2-legend i.bar { background: rgba(var(--ov), 0.22); }
 .an2-legend i.line { height: 3px; border-radius: 2px; vertical-align: 3px; background: var(--g-accent-hi); }
 
 .an2-goal { display: grid; grid-template-columns: 124px minmax(0, 1fr); gap: 16px; align-items: center; }
 .an2-ring { width: 124px; height: 124px; }
-.an2-ring-num { fill: #fff; font-size: 26px; font-weight: 700; }
+.an2-ring-num { fill: var(--text); font-size: 26px; font-weight: 700; }
 .an2-ring-sub { fill: var(--muted-2); font-size: 11px; }
 .an2-goal-text p { margin: 6px 0 0; font-size: 12.5px; color: var(--muted); line-height: 1.55; }
 .an2-goal-num { display: block; font-size: 21px; font-weight: 700; letter-spacing: -0.02em; margin-top: 2px; }
@@ -67,7 +67,7 @@
 .an2-todo-list { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 8px; }
 .an2-todo-list li {
   display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px;
-  padding: 12px; border-radius: 14px; background: rgba(0, 0, 0, 0.16); border: 1px solid var(--g-line);
+  padding: 12px; border-radius: 14px; background: var(--well); border: 1px solid var(--g-line);
   transition: opacity 0.25s;
 }
 .an2-check {
@@ -78,7 +78,7 @@
 .an2-check:hover { border-color: var(--g-accent); }
 .an2-check[aria-pressed="true"] { background: var(--g-accent); border-color: var(--g-accent); }
 .an2-todo-list li.is-done { opacity: 0.6; }
-.an2-todo-list li.is-done b { text-decoration: line-through; text-decoration-color: rgba(255, 255, 255, 0.4); }
+.an2-todo-list li.is-done b { text-decoration: line-through; text-decoration-color: rgba(var(--ov), 0.4); }
 .an2-todo-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
 .an2-todo-top b { font-size: 13.5px; line-height: 1.45; }
 .an2-eff { flex: none; font-size: 11px; font-weight: 700; color: var(--g-accent-text); white-space: nowrap; }
@@ -96,10 +96,10 @@
 }
 .an2-more:hover { color: var(--text); border-color: var(--g-accent); }
 .an2-feed { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
-.an2-feed li { padding: 11px 12px; border-radius: 14px; background: rgba(0, 0, 0, 0.12); border: 1px solid var(--g-line); display: grid; gap: 3px; }
+.an2-feed li { padding: 11px 12px; border-radius: 14px; background: var(--well); border: 1px solid var(--g-line); display: grid; gap: 3px; }
 .an2-feed b { font-size: 13px; line-height: 1.45; }
 .an2-feed p { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.55; }
-.an2-tag { justify-self: start; font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); color: var(--muted); }
+.an2-tag { justify-self: start; font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(var(--ov), 0.08); color: var(--muted); }
 .an2-feed li.is-chance .an2-tag,
 .an2-feed li.is-warn .an2-tag { background: var(--g-accent-soft); color: var(--g-accent-text); }
 
@@ -107,15 +107,15 @@
 .an2-quad { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .an2-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; height: 150px; margin-top: 12px; align-items: end; }
 .an2-week div { height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; font-size: 11.5px; color: var(--muted-2); }
-.an2-week i { display: block; width: 100%; max-width: 26px; border-radius: 6px 6px 3px 3px; background: rgba(255, 255, 255, 0.16); transform-origin: 50% 100%; animation: agGrowY 0.8s 0.2s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+.an2-week i { display: block; width: 100%; max-width: 26px; border-radius: 6px 6px 3px 3px; background: rgba(var(--ov), 0.16); transform-origin: 50% 100%; animation: agGrowY 0.8s 0.2s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
 .an2-week .v { font-size: 10.5px; font-variant-numeric: tabular-nums; }
 .an2-week .is-best { color: var(--g-accent-text); font-weight: 700; }
 .an2-week .is-best i { background: var(--g-accent); }
 .an2-bars { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 9px; }
 .an2-bars li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr) auto; gap: 8px; align-items: center; font-size: 12.5px; }
 .an2-bars .l { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.an2-bars .b { height: 7px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
-.an2-bars .b i { display: block; height: 100%; border-radius: 999px; background: rgba(255, 255, 255, 0.4); transform-origin: 0 50%; animation: agGrowX 0.8s 0.25s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+.an2-bars .b { height: 7px; border-radius: 999px; background: rgba(var(--ov), 0.08); overflow: hidden; }
+.an2-bars .b i { display: block; height: 100%; border-radius: 999px; background: rgba(var(--ov), 0.4); transform-origin: 0 50%; animation: agGrowX 0.8s 0.25s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
 .an2-bars li.is-hot .b i { background: var(--g-accent); }
 .an2-bars .v { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
 .an2-bars .v small { margin-left: 5px; font-size: 10.5px; color: var(--muted-2); }

@@ -9,10 +9,10 @@
 .dg-resume {
   display: inline-flex; align-items: center; gap: 7px;
   padding: 6px 12px; border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08); border: 1px solid var(--g-line);
+  background: rgba(var(--ov), 0.08); border: 1px solid var(--g-line);
   color: var(--text); font-size: 12.5px; text-decoration: none;
 }
-.dg-resume:hover { background: rgba(255, 255, 255, 0.14); }
+.dg-resume:hover { background: rgba(var(--ov), 0.14); }
 .dg-resume svg { width: 14px; height: 14px; }
 
 .dg-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 14px; }
@@ -28,7 +28,7 @@
 /* ── 게이지 카드 ── */
 .dg-gauge-wrap { position: relative; margin: 6px auto 0; width: min(100%, 330px); aspect-ratio: 240 / 210; }
 .dg-gauge { width: 100%; height: 100%; display: block; overflow: visible; }
-.dg-gauge-track { fill: none; stroke: rgba(255, 255, 255, 0.1); stroke-width: 11; stroke-linecap: round; }
+.dg-gauge-track { fill: none; stroke: rgba(var(--ov), 0.1); stroke-width: 11; stroke-linecap: round; }
 .dg-gauge-fill { fill: none; stroke-width: 11; stroke-linecap: round; }
 .dg-gauge-knob { fill: #fff; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.5)); }
 .dg-gauge-center {
@@ -50,14 +50,14 @@
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
   min-height: 92px; padding: 12px 8px;
   border-radius: 18px;
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(var(--ov), 0.08);
   border: 1px solid var(--g-line);
   color: var(--text); text-decoration: none; font-size: 12.5px; font-weight: 600; text-align: center;
   transition: background 0.2s, transform 0.2s;
 }
 .dg-qtile svg { width: 20px; height: 20px; }
-.dg-qtile:hover { background: rgba(255, 255, 255, 0.13); transform: translateY(-2px); }
-.dg-qtile.is-on { background: rgba(255, 255, 255, 0.12); border-color: var(--g-line-hi); }
+.dg-qtile:hover { background: rgba(var(--ov), 0.13); transform: translateY(-2px); }
+.dg-qtile.is-on { background: rgba(var(--ov), 0.12); border-color: var(--g-line-hi); }
 .dg-qtile.is-on svg { color: var(--g-accent-text); }
 .dg-qtile em {
   position: absolute; top: 8px; right: 8px;
@@ -73,7 +73,7 @@
   background:
     radial-gradient(circle at 78% 18%, rgba(240, 164, 110, 0.35), transparent 55%),
     linear-gradient(150deg, #5b4537, #261e19);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(var(--ov), 0.12);
   display: grid; place-items: center;
   box-shadow: 0 16px 30px -16px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.15);
 }
@@ -86,16 +86,16 @@
 .dg-controls { display: flex; align-items: center; gap: 14px; margin-top: 10px; }
 .dg-ctl {
   width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
-  background: transparent; border: 0; color: rgba(255, 255, 255, 0.75); cursor: pointer; text-decoration: none;
+  background: transparent; border: 0; color: rgba(var(--ov), 0.75); cursor: pointer; text-decoration: none;
 }
 .dg-ctl svg { width: 15px; height: 15px; }
-.dg-ctl:hover:not(:disabled) { background: rgba(255, 255, 255, 0.1); color: #fff; }
+.dg-ctl:hover:not(:disabled) { background: rgba(var(--ov), 0.1); color: var(--text); }
 .dg-ctl:disabled { opacity: 0.3; cursor: default; }
 .dg-ctl.is-main { width: 50px; height: 50px; background: #fff; color: #1c1814; box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.7); }
 .dg-ctl.is-main:hover { background: #f2eee9; color: #1c1814; }
 .dg-ctl.is-main svg { width: 18px; height: 18px; }
 .dg-vbar { display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: center; }
-.dg-vbar-track { position: relative; width: 6px; height: 110px; border-radius: 999px; background: rgba(255, 255, 255, 0.14); overflow: hidden; }
+.dg-vbar-track { position: relative; width: 6px; height: 110px; border-radius: 999px; background: rgba(var(--ov), 0.14); overflow: hidden; }
 .dg-vbar-track i { position: absolute; left: 0; right: 0; bottom: 0; background: #fff; border-radius: 999px; }
 .dg-vbar span { font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .dg-vbar small { font-size: 10px; color: var(--muted-2); }
@@ -108,16 +108,16 @@
 .dg-dial { flex: 1; display: grid; place-items: center; }
 .dg-dial svg { width: 74px; filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.4)); }
 .dg-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.dg-foot-stat { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: rgba(255, 255, 255, 0.85); }
+.dg-foot-stat { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: rgba(var(--ov), 0.85); }
 .dg-foot-stat b { font-size: 14px; font-variant-numeric: tabular-nums; }
 .dg-round {
   width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; flex: none;
-  background: rgba(0, 0, 0, 0.18); color: #fff; text-decoration: none; border: 1px solid rgba(255, 255, 255, 0.18);
+  background: var(--well); color: var(--text); text-decoration: none; border: 1px solid rgba(var(--ov), 0.18);
 }
 .dg-round svg { width: 15px; height: 15px; }
 .dg-round:hover { background: rgba(0, 0, 0, 0.3); }
-.dg-round.is-ghost { background: rgba(255, 255, 255, 0.08); border-color: var(--g-line); }
-.dg-round.is-ghost:hover { background: rgba(255, 255, 255, 0.15); }
+.dg-round.is-ghost { background: rgba(var(--ov), 0.08); border-color: var(--g-line); }
+.dg-round.is-ghost:hover { background: rgba(var(--ov), 0.15); }
 
 /* ── 큰 숫자 + 작은 타일 + LIVE ── */
 .dg-big { display: flex; flex-direction: column; gap: 6px; }
@@ -130,12 +130,12 @@
   display: flex; flex-direction: column; gap: 4px; min-height: 140px;
   color: var(--text); text-decoration: none; transition: transform 0.2s, background 0.2s;
 }
-.dg-mini:hover { transform: translateY(-2px); background: rgba(255, 255, 255, 0.1); }
+.dg-mini:hover { transform: translateY(-2px); background: rgba(var(--ov), 0.1); }
 
 .dg-mini-k { font-size: 12.5px; font-weight: 700; }
 .dg-mini b { margin-top: auto; font-size: 30px; font-weight: 700; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; }
 .dg-mini b small { font-size: 0.45em; margin-left: 2px; opacity: 0.8; }
-.dg-mini-v { font-size: 11.5px; color: rgba(255, 255, 255, 0.72); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dg-mini-v { font-size: 11.5px; color: rgba(var(--ov), 0.72); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .dg-live {
   display: flex; flex-direction: column; justify-content: space-between; min-height: 140px;
@@ -146,7 +146,7 @@
 .dg-live-tag {
   align-self: flex-start; display: inline-flex; align-items: center; gap: 6px;
   font-size: 10.5px; font-weight: 800; letter-spacing: 0.12em;
-  padding: 4px 9px; border-radius: 999px; background: rgba(255, 255, 255, 0.1);
+  padding: 4px 9px; border-radius: 999px; background: rgba(var(--ov), 0.1);
 }
 .dg-live-tag::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--g-accent); box-shadow: 0 0 0 3px var(--g-accent-soft); }
 .dg-live-orb {
@@ -198,3 +198,10 @@
   .dg-green-art svg { width: 84px; }
   .dg-dial svg { width: 60px; }
 }
+
+/* 리퀴드 글래스: 빠른 타일·작은 버튼·다이얼은 모드에 따라 유리·글자색을 따른다 */
+.dg-qtile { background: var(--g-card); }
+.dg-qtile:hover { background: var(--g-card-hi, rgba(var(--ov), 0.13)); }
+.dg-qtile.is-on { background: var(--g-card-hi, rgba(var(--ov), 0.12)); }
+.dg-round.is-ghost { color: var(--text); }
+.dg-dial, .dg-spark { color: var(--text); }
