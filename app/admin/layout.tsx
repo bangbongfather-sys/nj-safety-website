@@ -3,6 +3,8 @@ import type { ReactNode } from 'react';
 import AdminShell from '@/components/admin/AdminShell';
 // 관리자 유리 테마 — 관리자 화면에서만 불러온다. 공개 사이트에는 영향 없음.
 import './admin-glass.css';
+// 리퀴드 글래스 — 위 파일을 덮는다. 기본 다크, 기기가 밝은 모드면 라이트.
+import './liquid-glass.css';
 
 export const metadata: Metadata = {
   title: 'NJ SAFETY · Admin',
@@ -22,7 +24,11 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#2e2621',
+  // 상태 표시줄 색도 기기 모드를 따라간다.
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#e4e6e9' },
+    { media: '(prefers-color-scheme: dark)', color: '#1c1815' },
+  ],
 };
 
 export default function AdminLayout({ children }: { children: ReactNode }) {

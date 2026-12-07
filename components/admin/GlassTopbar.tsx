@@ -14,6 +14,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useAdmin } from './AdminContext';
 import AdminSearch from './AdminSearch';
 import { IcGear } from './AdminIcons';
+import { OPEN_SEARCH_EVENT } from './Sidebar';
 
 function hello(): string {
   const h = new Date().getHours();
@@ -34,6 +35,13 @@ export default function GlassTopbar() {
   const userRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => { setGreet(hello()); }, []);
+
+  // 휴대폰의 검색 원(Sidebar)이 보내는 신호로도 연다.
+  useEffect(() => {
+    const open = () => setSearchOpen(true);
+    window.addEventListener(OPEN_SEARCH_EVENT, open);
+    return () => window.removeEventListener(OPEN_SEARCH_EVENT, open);
+  }, []);
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -71,20 +79,20 @@ export default function GlassTopbar() {
         </span>
       </Link>
 
-      <button type="button" className="ag-search" onClick={() => setSearchOpen(true)}>
+      <button type="button" className="ag-search lg" onClick={() => setSearchOpen(true)}>
         <i className="ag-orb" aria-hidden="true" />
         <span>공지·제품·화면 검색</span>
         <kbd>⌘K</kbd>
       </button>
 
       <div className="ag-right">
-        <Link href="/admin/settings" className="ag-iconbtn" aria-label="설정">
+        <Link href="/admin/settings" className="ag-iconbtn lg" aria-label="설정">
           <IcGear />
         </Link>
         <div className="ag-user" ref={userRef}>
           <button
             type="button"
-            className="ag-user-btn"
+            className="ag-user-btn lg"
             aria-haspopup="menu"
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen((v) => !v)}
@@ -96,7 +104,7 @@ export default function GlassTopbar() {
             </svg>
           </button>
           {menuOpen ? (
-            <div className="ag-menu" role="menu">
+            <div className="ag-menu lg" role="menu">
               <Link href="/admin/accounts" role="menuitem">내 계정 · 비밀번호</Link>
               <a href="/ko/" target="_blank" rel="noreferrer" role="menuitem">사이트 보기 ↗</a>
               <hr />
