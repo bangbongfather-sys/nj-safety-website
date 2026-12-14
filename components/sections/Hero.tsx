@@ -224,11 +224,15 @@ export default function Hero({ locale, dict, editor }: Props) {
        */}
       <div className="hero-content">
         <div className="wrap hero-content-anim" key={`slide-text-${idx}-${introEpoch}`}>
+          {/* Page-level h1 for search engines — a short, static "what we
+           * make" line. The big rotating slide headline below is an h2 so
+           * the h1 always says 방염복 regardless of which slide is live. */}
+          <EditableText as="h1" className="hero-brandline" path="hero.brandH1" value={hero.brandH1 ?? ''} editor={editor} />
           <div className="hero-tag">
             <span className="hairline" />
             <EditableText as="span" className="eyebrow" path={`${basePath}.eyebrow`} value={slide.eyebrow ?? ''} editor={editor} />
           </div>
-          <h1 className="hero-headline">
+          <h2 className="hero-headline">
             <span className="line">
               <EditableText path={`${basePath}.headlineLine1`} value={slide.headlineLine1 ?? ''} editor={editor} />
             </span>
@@ -238,7 +242,7 @@ export default function Hero({ locale, dict, editor }: Props) {
                 <EditableText path={`${basePath}.headlineLine2Em`} value={slide.headlineLine2Em ?? ''} editor={editor} />
               </em>
             </span>
-          </h1>
+          </h2>
           <EditableText as="p" className="hero-tagline" path={`${basePath}.tagline`} value={slide.tagline ?? ''} editor={editor} />
           <EditableText as="p" className="hero-sub" path={`${basePath}.sub`} value={slide.sub ?? ''} editor={editor} multiline />
           {/* CTA buttons removed — the entire slide background is now a
