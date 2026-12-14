@@ -75,7 +75,7 @@ const KO = {
     },
     {
       q: 'NFPA 2112 인증을 받았나요?',
-      a: 'NFPA 2112 기준으로 설계했으며, UL 인증은 2026년 내 취득을 목표로 진행 중입니다.',
+      a: 'NFPA 2112 기준으로 설계했으며, UL 인증을 진행 중입니다.',
     },
   ],
   ctaQuote: '견적 문의',
@@ -112,7 +112,7 @@ const EN: typeof KO = {
   orderBody: 'For mixed-size orders we quote directly, including logo embroidery, lead time and test reports.',
   faqTitle: 'FAQ',
   faqs: [
-    { q: 'Is NFPA 2112 certified?', a: 'Designed to NFPA 2112; UL certification is targeted within 2026.' },
+    { q: 'Is NFPA 2112 certified?', a: 'Designed to NFPA 2112; UL certification is in progress.' },
     { q: 'Can I get test reports?', a: 'Fibre-content, flame and arc test reports are available as PDF.' },
   ],
   ctaQuote: 'Request a quote',

@@ -45,7 +45,7 @@ function content(locale: Locale, dealerCount: number) {
         `its contractors, SK and LG group sites. ${dealerCount} authorised dealers nationwide.`,
       faqs: [
         { q: 'Do you have test reports?', a: 'Every garment has a KS K 0585 flame test report, available as PDF.' },
-        { q: 'Is it NFPA 2112 certified?', a: 'Designed to NFPA 2112; UL certification is targeted within 2026.' },
+        { q: 'Is it NFPA 2112 certified?', a: 'Designed to NFPA 2112; UL certification is in progress.' },
       ] as Faq[],
     };
   }
@@ -69,7 +69,7 @@ function content(locale: Locale, dealerCount: number) {
       {
         q: '방염복은 세탁하면 방염 성능이 떨어지나요?',
         a: '약품으로 후처리한 방염 작업복은 세탁을 거듭할수록 성능이 떨어질 수 있습니다. 아라미드는 섬유 자체가 ' +
-          '방염이라 세탁 후에도 성능이 유지됩니다. 다만 표백제와 건조기는 섬유를 손상시키므로 피해 주세요.',
+          '방염이라 세탁 후에도 성능이 유지됩니다. 다만 표백제와 건조기는 섬유를 손상시키므로 사용하지 마세요.',
       },
       {
         q: '방염 시험성적서를 받을 수 있나요?',
@@ -81,7 +81,7 @@ function content(locale: Locale, dealerCount: number) {
       },
       {
         q: 'NFPA 2112 인증을 받았나요?',
-        a: 'NFPA 2112 기준으로 설계했으며, UL 인증은 2026년 내 취득을 목표로 진행 중입니다.',
+        a: 'NFPA 2112 기준으로 설계했으며, UL 인증을 진행 중입니다.',
       },
     ] as Faq[],
   };
@@ -226,7 +226,7 @@ export default async function FrWorkwearPage({ params }: Props) {
                 <li><b>KS K 0585 방염성 시험</b> — 전 제품 시험성적서 보유</li>
                 <li><b>아크 시험 (EN IEC 61482-1-1)</b> — 아라미드 춘추 자켓, 아라미드 PK 티셔츠. 약 11.4 cal/cm² 노출 조건</li>
                 <li><b>EN ISO 11612</b> — 아라미드 춘추 자켓 소재</li>
-                <li><b>NFPA 2112</b> — 기준 설계 · UL 인증 진행 중 (2026년 내 목표)</li>
+                <li><b>NFPA 2112</b> — 기준 설계 · UL 인증 진행 중</li>
               </ul>
               <p className="gd-lede">
                 시험성적서는 PDF로 보내 드리며, <Link href={`/${loc}/resources/#test-reports`}>자료실</Link>에서도 확인하실 수 있습니다.
@@ -244,7 +244,7 @@ export default async function FrWorkwearPage({ params }: Props) {
               <ul className="gd-checks">
                 <li><b>손세탁 권장</b> — 중성세제로 손세탁하고 가볍게 털어 응달에서 말립니다</li>
                 <li><b>표백제·건조기 금지</b> — 아라미드 섬유가 손상됩니다</li>
-                <li><b>저온 텀블 또는 자연건조</b> — 그늘 건조를 권장합니다</li>
+                <li><b>그늘 자연건조</b> — 건조기 대신 그늘에서 말려 주세요</li>
                 <li><b>중간 온도 다림질</b> — 울·면 온도로 다림질할 수 있습니다</li>
               </ul>
             </article>
